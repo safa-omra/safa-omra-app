@@ -651,7 +651,7 @@ table.dv-price tr.supp td { font-style:italic; color:#544c3d; }
           <!-- SECTION : Voyage -->
           <div class="dv-section">
             <div class="dv-section-head">
-              <div class="dv-section-title"><span class="s-ico">✈️</span> Voyage</div>
+              <div class="dv-section-title"><span class="s-ico"></span> Voyage</div>
             </div>
             <div class="dv-section-body">
               <div>
@@ -1490,7 +1490,7 @@ const pillVoyageurs = totalVoyageurs > 0
   ? '<span style="display:inline-flex;align-items:center;gap:6px;background:#E1F5EE;color:#0F4531;font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:20px;border:1px solid #b2dcc8;">'+totalVoyageurs+' voyageur'+(totalVoyageurs>1?'s':'')+'</span>'
   : '';
 const pillDates = (depart||retour)
-  ? '<span style="display:inline-flex;align-items:center;gap:6px;background:#F5F0E8;color:#0F4531;font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:20px;border:1px solid #b2dcc8;">✈️ Du '+fmtDate(depart)+' au '+fmtDate(retour)+'</span>'
+  ? '<span style="display:inline-flex;align-items:center;gap:6px;background:#F5F0E8;color:#0F4531;font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:20px;border:1px solid #b2dcc8;"> Du '+fmtDate(depart)+' au '+fmtDate(retour)+'</span>'
   : '';
 document.getElementById('dv-out-chambre').innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">'+pillVoyageurs+pillDates+'</div>';
 
@@ -1574,16 +1574,16 @@ document.getElementById('dv-out-chambre').innerHTML = '<div style="display:flex;
     : compSel;
 
   if (compagnie === 'Turkish Airlines')
-    return ['Franchise bagage : 23 kg en soute + 1 bagage cabine de 10 kg par personne<br><span class="dv-note">✈️ Escale à Istanbul</span>'];
+    return ['Franchise bagage : 23 kg en soute + 1 bagage cabine de 10 kg par personne<br><span class="dv-note"> Escale à Istanbul</span>'];
 
   if (compagnie === 'Air Jordanian')
-    return ['Franchise bagage : 30 kg en soute + 1 bagage cabine de 10 kg<br><span class="dv-note">✈️ Escale à Amman</span>'];
+    return ['Franchise bagage : 30 kg en soute + 1 bagage cabine de 10 kg<br><span class="dv-note"> Escale à Amman</span>'];
 
   if (compagnie === 'Qatar Airways')
-    return ['Franchise bagage : 25 kg en soute + 1 bagage cabine de 7 kg par personne<br><span class="dv-note">✈️ Escale à Doha</span>'];
+    return ['Franchise bagage : 25 kg en soute + 1 bagage cabine de 7 kg par personne<br><span class="dv-note"> Escale à Doha</span>'];
 
   if (compagnie === 'Saudia Airlines')
-    return ['Franchise bagage : 23 kg en soute + 1 bagage cabine de 7 kg<br><span class="dv-note">✈️ Escale à Djeddah</span>'];
+    return ['Franchise bagage : 23 kg en soute + 1 bagage cabine de 7 kg<br><span class="dv-note"> Escale à Djeddah</span>'];
 
   if (['flynas','flyadeal','Air Arabia','Royal Air Maroc','Air Algérie','Emirates','Air France'].includes(compagnie))
     return ['Franchise bagage : 23 kg en soute + 1 bagage cabine'];
