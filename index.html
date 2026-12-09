@@ -577,17 +577,45 @@ table.dv-price tr.supp td { font-style:italic; color:#544c3d; }
   .dv-totals { page-break-inside:avoid; }
 }
 </style>
+
+<style id="safa-premium-complete">
+:root{--vert:#075b43;--vert2:#0b7654;--sable:#f2ecdf;--sable2:#e5dac6;--encre:#25352d;--muted:#77827b;--trait:#e8e4da;--fond:#f5f6f2;--blanc:#fff;--or:#b99a60}
+html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font-family:Inter,Arial,sans-serif}
+.topbar{padding:15px clamp(16px,3vw,42px);background:linear-gradient(115deg,#064632,#087151);box-shadow:0 5px 22px #0b49331c;gap:13px}
+.topbar-icon{width:44px;height:44px;border-radius:13px;background:#fff;padding:5px;box-shadow:0 2px 8px #001b1025}.topbar-icon img{object-fit:contain}.topbar-title{font-size:16px;letter-spacing:.12em}.topbar-sub{color:#d5e4db;font-size:11px}.topbar-right{font-size:11px;color:#d5e4db}
+.tab-bar{padding:0 clamp(16px,3vw,42px);background:#064632}.tab{flex-direction:row;justify-content:center;gap:8px;padding:13px 12px;font-size:11px}.tab.active{border-bottom-color:#d2bd91}
+.wrap{max-width:1440px;padding:25px clamp(12px,2.4vw,34px) 60px}.breadcrumb{color:#8a938d}
+.dv-app{display:grid;grid-template-columns:minmax(390px,510px) minmax(0,1fr);gap:26px;align-items:start}
+.dv-panel{background:#fff;border:1px solid var(--trait);border-radius:20px;box-shadow:0 10px 34px #23372c0c;overflow:hidden;position:sticky;top:12px}
+.dv-panel-header{padding:22px 24px;background:linear-gradient(120deg,#07543e,#0b7654);position:relative;overflow:hidden}
+.dv-panel-header:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-85px;top:-155px;box-shadow:0 0 0 25px #ffffff09,0 0 0 52px #ffffff08;pointer-events:none}
+.dv-panel-header h2{font-family:Fraunces,Georgia,serif;font-size:23px;letter-spacing:-.4px;color:#fff}.dv-panel-header .dv-sub{color:#e2eee8;opacity:.9;font-size:12px}.dv-panel-header .dv-btn-link{position:relative;z-index:1;border:1px solid #ffffff55!important;background:#ffffff16!important;color:#fff!important;border-radius:10px;padding:9px 13px}
+.dv-panel-body{padding:21px;gap:0}
+.so-progress{padding:1px 0 18px;margin-bottom:17px;border-bottom:1px solid var(--trait)}.so-progress-top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}.so-step-count{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#89948d}.so-step-name{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:var(--vert);margin-top:3px}.so-step-sub{font-size:11px;color:#879189;text-align:right;max-width:48%}.so-progress-track{height:5px;background:#eeeee8;border-radius:8px;overflow:hidden}.so-progress-fill{height:100%;width:16.66%;background:linear-gradient(90deg,#075b43,#b99a60);border-radius:8px;transition:width .25s}.so-step-dots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.so-step-dot{height:4px;background:#e9e8e1;border-radius:8px}.so-step-dot.done,.so-step-dot.active{background:#0b7654}
+.so-step-pane{display:none;animation:soIn .2s ease}.so-step-pane.active{display:block}@keyframes soIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dv-section{margin:0 0 13px!important}.dv-section-head{padding:12px 14px!important;background:#f7f6f1!important;border:1px solid #eeece4!important;border-radius:12px!important;margin-bottom:8px!important}.dv-section-title{font-size:11px!important;letter-spacing:.08em!important;color:#075b43!important}.dv-section-body{padding:16px!important;border:1px solid #eeece4!important;border-radius:13px!important;background:#fff!important;gap:12px!important;margin-bottom:0!important}.dv-panel label{font-size:11px!important;font-weight:650!important;color:#59675f!important}.dv-panel input[type=text],.dv-panel input[type=number],.dv-panel input[type=email],.dv-panel input[type=tel],.dv-panel input[type=date],.dv-panel select,.dv-panel textarea{min-height:41px;border:1px solid #e1e5df!important;border-radius:9px!important;background:#fff!important;padding:9px 11px!important;color:#293a31!important;font-size:13px!important;box-shadow:none!important}.dv-panel input:focus,.dv-panel select:focus,.dv-panel textarea:focus{outline:none;border-color:#0b7654!important;box-shadow:0 0 0 3px #0b765415!important}.dv-row2{gap:11px!important}.dv-cat-block,.dv-chambre-block{border:1px solid #e9e8e0!important;border-radius:12px!important;padding:13px!important;background:#fbfbf8!important}.dv-cat-title,.dv-chambre-block-title{color:#075b43!important;font-weight:700!important}.dv-btn-add,.dv-btn-add-extra{border:1px dashed #b9c9bd!important;background:#f5faf6!important;color:#075b43!important;border-radius:10px!important;padding:10px 12px!important;font-weight:650!important}.dv-voyageurs-recap{border-radius:13px!important;background:#f2f7f3!important;border:1px solid #dfeae1!important}
+.so-wizard-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;margin-top:4px;border-top:1px solid var(--trait)}.so-nav-btn{border:1px solid #e0e4de;background:#fff;color:#536259;border-radius:11px;padding:12px 16px;font:650 12px Inter,sans-serif;cursor:pointer;min-width:112px;transition:.15s}.so-nav-btn.primary{background:#075b43;border-color:#075b43;color:white;margin-left:auto;box-shadow:0 5px 13px #075b4320}.so-nav-btn:disabled{opacity:.35;cursor:not-allowed}.so-nav-btn:hover:not(:disabled){transform:translateY(-1px)}.so-nav-hint{font-size:10px;color:#89938c;text-align:center;flex:1}
+.dv-actions{margin-top:13px!important;padding-top:13px!important;border-top:1px solid var(--trait)!important;display:flex;justify-content:flex-end!important}.so-reset-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-height:43px!important;padding:9px 16px!important;border:1px solid #d8e4dc!important;border-radius:12px!important;background:#f8fbf8!important;color:#285b43!important;font:650 12px Inter,Arial,sans-serif!important;letter-spacing:.01em!important;cursor:pointer!important;box-shadow:0 2px 6px #173d2608!important;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s!important}.so-reset-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#e8f1e9;color:#075b43;font-size:17px;font-weight:500;line-height:1}.so-reset-btn:hover{background:#edf5ee!important;border-color:#a9c5b1!important;box-shadow:0 4px 12px #173d2610!important;transform:translateY(-1px)}.so-reset-btn:focus-visible{outline:3px solid #0b765433!important;outline-offset:2px!important}
+.dv-preview-wrap{min-width:0}.dv-print-bar{position:sticky;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px!important;align-items:center;background:#fff!important;border:1px solid var(--trait)!important;border-radius:14px!important;padding:10px!important;box-shadow:0 5px 20px #23372c0b!important;margin-bottom:16px!important}.dv-print-bar button{border-radius:9px!important;min-height:38px}.dv-devis{border:1px solid #e9e4d8!important;border-radius:18px!important;box-shadow:0 12px 38px #23372c10!important;overflow:hidden}
+/* Le document imprimé conserve sa mise en page d'origine. */
+@media(max-width:1050px){.dv-app{grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:16px}.dv-panel-body{padding:16px}}
+@media(max-width:860px){.wrap{padding:15px 12px 40px}.dv-app{grid-template-columns:1fr;gap:18px}.dv-panel{position:relative;top:auto}.dv-print-bar{position:relative;top:auto}.dv-panel-body{padding:16px}.so-nav-hint{display:none}}
+@media(max-width:480px){.topbar{padding:11px 14px}.topbar-icon{width:39px;height:39px}.topbar-right{font-size:9px}.dv-panel-header{padding:18px}.dv-panel-header h2{font-size:20px}.dv-panel-body{padding:13px}.so-step-name{font-size:20px}.so-step-sub{font-size:10px}.so-nav-btn{min-width:96px;padding:11px 10px}.dv-print-bar{justify-content:center}.dv-print-bar button{flex:1 1 42%;justify-content:center}}
+@media print{body{background:#fff!important}.dv-panel,.topbar,.tab-bar,.breadcrumb{display:none!important}.wrap{max-width:none;padding:0!important}.dv-app{display:block!important}.dv-preview-wrap{width:100%!important}.dv-print-bar{display:none!important}.dv-devis{box-shadow:none!important;border:0!important}}
+.so-no-logo:after{content:"SO";font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:#075b43}
+</style>
+
 </head>
 <body>
 
 <div id="splash">
-  <img src="icon.png" alt="SAFA OMRA">
+  <img src="icon.png" alt="SAFA OMRA" onerror="this.style.display='none';this.parentElement.classList.add('so-no-logo')">
   <h1>SAFA OMRA</h1>
   <p>Chargement…</p>
 </div>
 
 <div class="topbar">
-  <div class="topbar-icon"><img src="icon.png" alt="SAFA OMRA"></div>
+  <div class="topbar-icon"><img src="icon.png" alt="SAFA OMRA" onerror="this.style.display='none';this.parentElement.classList.add('so-no-logo')"></div>
   <div>
     <div class="topbar-title">SAFA OMRA</div>
     <div class="topbar-sub">L'autre vision de la Omra</div>
@@ -875,7 +903,7 @@ table.dv-price tr.supp td { font-style:italic; color:#544c3d; }
           </div>
 
           <div class="dv-actions">
-            <button class="dv-btn-secondary" id="dv-btn-reset">🔄 Nouveau devis</button>
+            <button type="button" class="dv-btn-secondary so-reset-btn" id="dv-btn-reset"><span class="so-reset-icon" aria-hidden="true">＋</span><span>Nouveau devis</span></button>
           </div>
 
         </div><!-- /dv-panel-body -->
@@ -2141,5 +2169,35 @@ setTimeout(hideSplash, 2000);
 
  
   
+
+<script id="safa-premium-wizard">
+(function(){
+ const panel=document.querySelector('#tab-devis .dv-panel-body');
+ if(!panel || panel.dataset.soWizard==='ready') return;
+ const sections=Array.from(panel.children).filter(el=>el.classList && el.classList.contains('dv-section'));
+ if(sections.length!==8){console.error('SAFA OMRA: nombre de sections inattendu',sections.length);return;}
+ const titles=['Client','Séjour','Voyageurs','Enfants & bébés','Options','Finalisation'];
+ const subtitles=['Coordonnées du client','Dates, vols et hébergements','Effectif et tarif adulte','Tarifs enfants et bébés','Suppléments et remise','Référence et conditions du devis'];
+ const groups=[[0],[1],[2],[3],[4,5],[6,7]];
+ const progress=document.createElement('div');progress.className='so-progress';
+ progress.innerHTML='<div class="so-progress-top"><div><div class="so-step-count" id="so-step-count">ÉTAPE 1 / 6</div><div class="so-step-name" id="so-step-name">Client</div></div><div class="so-step-sub" id="so-step-sub">Coordonnées du client</div></div><div class="so-progress-track"><div class="so-progress-fill" id="so-progress-fill"></div></div><div class="so-step-dots">'+titles.map((_,i)=>'<span class="so-step-dot '+(i===0?'active':'')+'"></span>').join('')+'</div>';
+ const panes=groups.map((indexes,i)=>{const pane=document.createElement('section');pane.className='so-step-pane'+(i===0?' active':'');pane.dataset.soStep=i;indexes.forEach(n=>pane.appendChild(sections[n]));return pane;});
+ const actions=Array.from(panel.children).find(el=>el.classList && el.classList.contains('dv-actions'));
+ const nav=document.createElement('div');nav.className='so-wizard-nav';nav.innerHTML='<button type="button" class="so-nav-btn" id="so-prev" disabled>← Précédent</button><span class="so-nav-hint" id="so-nav-hint">Les données sont conservées à chaque étape.</span><button type="button" class="so-nav-btn primary" id="so-next">Continuer →</button>';
+ panel.insertBefore(progress,panel.firstChild);
+ panes.forEach(p=>panel.insertBefore(p,actions||null));
+ panel.appendChild(nav);
+ if(actions) panel.insertBefore(actions,nav);
+ let step=0;
+ function go(n){step=Math.max(0,Math.min(5,n));panes.forEach((p,i)=>p.classList.toggle('active',i===step));
+ document.getElementById('so-step-count').textContent='ÉTAPE '+(step+1)+' / 6';document.getElementById('so-step-name').textContent=titles[step];document.getElementById('so-step-sub').textContent=subtitles[step];document.getElementById('so-progress-fill').style.width=((step+1)/6*100)+'%';
+ document.querySelectorAll('.so-step-dot').forEach((d,i)=>{d.classList.toggle('active',i===step);d.classList.toggle('done',i<step)});document.getElementById('so-prev').disabled=step===0;document.getElementById('so-next').textContent=step===5?'Voir l’aperçu ↓':'Continuer →';document.getElementById('so-nav-hint').textContent=step===5?'Le devis se met à jour automatiquement dans l’aperçu.':'Les informations restent enregistrées lorsque vous changez d’étape.';
+ }
+ document.getElementById('so-prev').addEventListener('click',()=>go(step-1));
+ document.getElementById('so-next').addEventListener('click',()=>{if(step<5){go(step+1);panel.scrollIntoView({behavior:'smooth',block:'start'});}else{const preview=document.querySelector('.dv-preview-wrap');if(preview)preview.scrollIntoView({behavior:'smooth',block:'start'});}});
+ panel.dataset.soWizard='ready';go(0);
+})();
+</script>
+
 </body>
 </html>
