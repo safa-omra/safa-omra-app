@@ -663,11 +663,7 @@ table.dv-price tr.supp td { font-style:italic; color:#544c3d; }
               </div>
               <div>
                 <label for="dv-formule">Formule</label>
-                <select id="dv-formule">
-                  <option value="Confort">Confort</option>
-                  <option value="Éco">Éco</option>
-                  <option value="Rapport qualité prix">Rapport qualité prix</option>
-                </select>
+                <select id="dv-formule"></select>
               </div>
 
               <!-- Dates (remontées avant les hôtels) -->
@@ -997,6 +993,11 @@ table.dv-price tr.supp td { font-style:italic; color:#544c3d; }
   <div class="dv-modal">
     <h3>Paramètres tarifs</h3>
     <div class="dv-sub">Renseigne les prix et réductions par voyage et par formule.</div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+  <input type="text" id="dv-new-formule-name" placeholder="Nouvelle formule (ex: VIP)" style="flex:1;min-width:160px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:12.5px;">
+  <button type="button" id="dv-btn-add-formule" class="dv-btn-add" style="width:auto;margin:0;padding:7px 14px;">+ Ajouter une formule</button>
+</div>
+<div id="dv-formule-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
     <div class="dv-modal-tabs" id="dv-modal-tabs"></div>
     <div id="dv-modal-panels"></div>
     <div class="dv-modal-actions">
@@ -1159,7 +1160,67 @@ const DV_HOTELS_MEDINE = [
 ];
 /* ════ 3. CONFIG ════ */
 const DV_VOYAGES=[{code:'RAM27',label:'Ramadan 2027'},{code:'PERSO',label:'Omra personnalisée'}];
-const DV_FORMULES=['Confort','Éco','Rapport qualité prix'];
+const DV_FORMULES_STORAGE='safaomra_formules_v1';
+function dvLoadFormulesList(){
+  try{const raw=localStorage.getItem(DV_FORMULES_STORAGE);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length)return arr;}}catch(e){}
+  return ['Confort','Éco','Rapport qualité prix'];
+}
+let DV_FORMULES=dvLoadFormulesList();
+function dvSaveFormulesList(){try{localStorage.setItem(DV_FORMULES_STORAGE,JSON.stringify(DV_FORMULES));}catch(e){}}
+
+function dvPopulateFormuleSelect(){
+  const sel=document.getElementById('dv-formule');
+  const prev=sel.value;
+  sel.innerHTML=DV_FORMULES.map(f=>'<option value="'+f.replace(/"/g,'&quot;')+'">'+f+'</option>').join('');
+  if(DV_FORMULES.includes(prev))sel.value=prev;
+}
+
+function dvDefaultSupplementsSet(){
+  return [{label:'Chambre Double',prix:''},{label:'Chambre Triple',prix:''},{label:'Chambre Individuelle',prix:''},{label:'Guide privé',prix:''},{label:'Ihram',prix:''},{label:'Bagage supplémentaire',prix:''}];
+}
+
+function dvAddFormule(name){
+  name=(name||'').trim();
+  if(!name)return;
+  if(DV_FORMULES.includes(name)){alert('Cette formule existe déjà.');return;}
+  DV_FORMULES.push(name);
+  DV_VOYAGES.forEach(v=>{
+    if(!DV_CFG[v.code])DV_CFG[v.code]={};
+    DV_CFG[v.code][name]={prixAdulte:'',reducEnfantSansLit:'',reducBebeSansLit:'',reducBebeAvecLit:'',valeurVol:'',hotelMekkah:'',hotelMedine:'',nuitsMekkah:'',nuitsMedine:'',supplements:dvDefaultSupplementsSet()};
+  });
+  dvSaveFormulesList();
+  dvSaveConfig(DV_CFG);
+  dvPopulateFormuleSelect();
+  document.getElementById('dv-formule').value=name;
+  dvBuildModal();
+  dvAppliquerTarifs();
+  dvRender();
+}
+
+function dvRemoveFormule(name){
+  if(DV_FORMULES.length<=1){alert('Il doit rester au moins une formule.');return;}
+  if(!confirm('Supprimer la formule "'+name+'" et tous ses tarifs pour tous les voyages ?'))return;
+  DV_FORMULES=DV_FORMULES.filter(f=>f!==name);
+  DV_VOYAGES.forEach(v=>{if(DV_CFG[v.code])delete DV_CFG[v.code][name];});
+  dvSaveFormulesList();
+  dvSaveConfig(DV_CFG);
+  dvPopulateFormuleSelect();
+  dvBuildModal();
+  dvAppliquerTarifs();
+  dvRender();
+}
+
+function dvRenderFormuleChips(){
+  const box=document.getElementById('dv-formule-chips');
+  if(!box)return;
+  box.innerHTML=DV_FORMULES.map(f=>
+    '<span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:4px 6px 4px 12px;font-size:12px;color:#544c3d;">'+f+
+    '<button type="button" data-rm-formule="'+f.replace(/"/g,'&quot;')+'" style="border:none;background:#f7e0dc;color:var(--rouge);border-radius:50%;width:18px;height:18px;line-height:16px;cursor:pointer;font-size:11px;">✕</button></span>'
+  ).join('');
+  box.querySelectorAll('[data-rm-formule]').forEach(btn=>{
+    btn.addEventListener('click',()=>dvRemoveFormule(btn.getAttribute('data-rm-formule')));
+  });
+}
 const DV_STORAGE='safaomra_devis_config_v1';
 const DV_SAVED_API = "https://script.google.com/macros/s/AKfycbw5YUNSDVVJ19m703AOFLRqs7fetS0kX9FeMAf22IxZtBqsk__RUGN9T924zzTnUKG82A/exec";
  const DV_LOGO_KEY = 'safaomra_logo_v1';
@@ -1792,6 +1853,7 @@ document.getElementById('dv-logo-input').addEventListener('change',e=>{const fil
 function dvBuildModal(){
   const tabsBox=document.getElementById('dv-modal-tabs'),panelsBox=document.getElementById('dv-modal-panels');
   tabsBox.innerHTML='';panelsBox.innerHTML='';
+    dvRenderFormuleChips();
   DV_VOYAGES.forEach((v,vi)=>{
     const tab=document.createElement('div');tab.className='dv-modal-tab'+(vi===0?' active':'');tab.textContent=v.label;tab.dataset.voyage=v.code;
     tab.addEventListener('click',()=>{document.querySelectorAll('.dv-modal-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.dv-modal-panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');document.getElementById('dv-mp-'+v.code).classList.add('active');});
@@ -1856,6 +1918,14 @@ function dvBuildModal(){
   panelsBox.querySelectorAll('[data-supp-remove]').forEach(btn=>{btn.addEventListener('click',()=>{const[fid,idx]=btn.dataset.suppRemove.split(':');const[code,f]=fid.split('_');DV_CFG[code][f].supplements.splice(Number(idx),1);dvBuildModal();});});
 }
 document.getElementById('dv-btn-open-tarifs').addEventListener('click',()=>{dvBuildModal();document.getElementById('dv-modal-tarifs').classList.add('open');});
+document.getElementById('dv-btn-add-formule').addEventListener('click',()=>{
+  const inp=document.getElementById('dv-new-formule-name');
+  dvAddFormule(inp.value);
+  inp.value='';
+});
+document.getElementById('dv-new-formule-name').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();document.getElementById('dv-btn-add-formule').click();}
+});  
 document.getElementById('dv-btn-close-tarifs').addEventListener('click',()=>{DV_CFG=dvLoadConfig();document.getElementById('dv-modal-tarifs').classList.remove('open');});
 document.getElementById('dv-btn-save-tarifs').addEventListener('click',()=>{dvSaveConfig(DV_CFG);document.getElementById('dv-modal-tarifs').classList.remove('open');dvAppliquerTarifs();dvRender();});
 document.getElementById('dv-modal-tarifs').addEventListener('click',e=>{if(e.target.id==='dv-modal-tarifs'){DV_CFG=dvLoadConfig();document.getElementById('dv-modal-tarifs').classList.remove('open');}});
@@ -2026,6 +2096,7 @@ function hideSplash() {
 }
 
 function dvInit() {
+  try { dvPopulateFormuleSelect(); } catch(e) { console.error('formules', e); }
   try { dvRenderChambresForm(); } catch(e) { console.error('chambres', e); }
   try { dvAppliquerTarifs(); } catch(e) { console.error('tarifs', e); }
   try { dvRender(); } catch(e) { console.error('render', e); }
