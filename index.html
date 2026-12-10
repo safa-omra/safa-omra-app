@@ -1289,8 +1289,49 @@ const DV_TYPES_CH=['Quadruple','Triple','Double','Individuelle'];
 
 function dvDefaultConfig(){const cfg={};DV_VOYAGES.forEach(v=>{cfg[v.code]={};DV_FORMULES.forEach(f=>{cfg[v.code][f]={prixAdulte:'',reducEnfantSansLit:'',prixEnfantAvecLit:'',prixBebeSansLit:'300',prixBebeAvecLit:'300',valeurVol:'',hotelMekkah:'',hotelMedine:'',nuitsMekkah:'',nuitsMedine:'',supplements:[{label:'Chambre Double',prix:''},{label:'Chambre Triple',prix:''},{label:'Chambre Individuelle',prix:''},{label:'Guide privé',prix:''},{label:'Ihram',prix:''},{label:'Bagage supplémentaire',prix:''}]};});});return cfg;}
 function dvLoadConfig(){try{const raw=localStorage.getItem(DV_STORAGE);if(!raw)return dvDefaultConfig();const parsed=JSON.parse(raw);const base=dvDefaultConfig();DV_VOYAGES.forEach(v=>DV_FORMULES.forEach(f=>{if(parsed[v.code]&&parsed[v.code][f])base[v.code][f]=Object.assign({},base[v.code][f],parsed[v.code][f]);}));return base;}catch(e){return dvDefaultConfig();}}
-function dvSaveConfig(cfg){try{localStorage.setItem(DV_STORAGE,JSON.stringify(cfg));}catch(e){}}
+function dvSaveConfig(cfg,skipPush){try{localStorage.setItem(DV_STORAGE,JSON.stringify(cfg));}catch(e){} if(!skipPush) dvPushTarifsToServer();}
 let DV_CFG=dvLoadConfig();
+
+/* ════ 3b. SYNC TARIFS AVEC LE SERVEUR (Apps Script) ════
+   Les "paramètres tarifs" (grille DV_CFG + liste DV_FORMULES) étaient
+   seulement dans le localStorage du navigateur. On les synchronise
+   maintenant avec le même backend Apps Script que les devis enregistrés
+   (DV_SAVED_API), pour qu'ils soient partagés entre appareils/navigateurs. */
+let dvTarifsSyncPending=false;
+function dvPushTarifsToServer(){
+  try{
+    const payload={cfg:DV_CFG,formules:DV_FORMULES,savedAt:Date.now()};
+    const json=JSON.stringify(payload);
+    const b64=encodeURIComponent(btoa(unescape(encodeURIComponent(json))));
+    jsonpUrl(DV_SAVED_API,"action=save_tarifs&data="+b64)
+      .catch(function(e){console.error('sync tarifs (envoi)',e);});
+  }catch(e){console.error('sync tarifs (prepare)',e);}
+}
+function dvPullTarifsFromServer(){
+  if(dvTarifsSyncPending)return;
+  dvTarifsSyncPending=true;
+  jsonpUrl(DV_SAVED_API,"action=get_tarifs")
+    .then(function(res){
+      if(res&&res.ok&&res.data){
+        const payload=typeof res.data==='string'?JSON.parse(res.data):res.data;
+        if(payload.formules&&Array.isArray(payload.formules)&&payload.formules.length){
+          DV_FORMULES=payload.formules;
+          try{localStorage.setItem(DV_FORMULES_STORAGE,JSON.stringify(DV_FORMULES));}catch(e){}
+        }
+        if(payload.cfg){
+          const base=dvDefaultConfig();
+          DV_VOYAGES.forEach(v=>DV_FORMULES.forEach(f=>{if(payload.cfg[v.code]&&payload.cfg[v.code][f])base[v.code][f]=Object.assign({},base[v.code][f],payload.cfg[v.code][f]);}));
+          DV_CFG=base;
+          dvSaveConfig(DV_CFG,true);
+        }
+        if(typeof dvPopulateFormuleSelect==='function')dvPopulateFormuleSelect();
+        if(typeof dvAppliquerTarifs==='function')dvAppliquerTarifs();
+        if(typeof dvRender==='function')dvRender();
+      }
+    })
+    .catch(function(e){console.error('sync tarifs (réception)',e);})
+    .finally(function(){dvTarifsSyncPending=false;});
+}
 
 (function(){
   const s=localStorage.getItem(DV_LOGO_KEY)||DV_LOGO_B64;
@@ -2163,6 +2204,7 @@ function dvInit() {
   try { dvRenderChambresForm(); } catch(e) { console.error('chambres', e); }
   try { dvAppliquerTarifs(); } catch(e) { console.error('tarifs', e); }
   try { dvRender(); } catch(e) { console.error('render', e); }
+  try { dvPullTarifsFromServer(); } catch(e) { console.error('sync tarifs init', e); }
 
   try {
     jsonpUrl(DV_SAVED_API, 'action=list_hotels').then(res => {
