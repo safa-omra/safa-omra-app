@@ -1327,6 +1327,11 @@ function dvPullTarifsFromServer(){
         if(typeof dvPopulateFormuleSelect==='function')dvPopulateFormuleSelect();
         if(typeof dvAppliquerTarifs==='function')dvAppliquerTarifs();
         if(typeof dvRender==='function')dvRender();
+      }else if(res&&res.ok&&!res.data){
+        /* Serveur vide (premier lancement après mise à jour) : on pousse
+           la config locale actuelle pour amorcer le serveur, sans attendre
+           un clic sur "Enregistrer". */
+        dvPushTarifsToServer();
       }
     })
     .catch(function(e){console.error('sync tarifs (réception)',e);})
