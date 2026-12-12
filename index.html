@@ -685,7 +685,9 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
               <div>
                 <label for="dv-voyage">Voyage</label>
                 <select id="dv-voyage">
-                  <option value="RAM27|Ramadan 2027">Ramadan 2027</option>
+                  <option value="RAM27_1|Ramadan 2027 (5 au 15 février)">Ramadan 2027 — 5 au 15 février</option>
+                  <option value="RAM27_2|Ramadan 2027 (9 au 21 février)">Ramadan 2027 — 9 au 21 février</option>
+                  <option value="RAM27_3|Ramadan 2027 (25 février au 10 mars)">Ramadan 2027 — 25 février au 10 mars</option>
                   <option value="PERSO|Omra personnalisée">Omra personnalisée</option>
                 </select>
               </div>
@@ -1077,14 +1079,28 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
       <div class="conf-section">
         <div class="conf-section-title">Sélectionnez le planning à charger</div>
         <div class="conf-voyages-list">
-          <label class="conf-voyage-item selected" onclick="dvSelectConfVoyage(this)">
-            <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27" checked>
-            <div>
-              <div class="conf-voyage-name">⭐ Ramadan 2027</div>
-              <div class="conf-voyage-sub">Omra Confort Ramadan 2027 / Omra Eco Ramadan 2027</div>
-            </div>
-          </label>
-        </div>
+  <label class="conf-voyage-item selected" onclick="dvSelectConfVoyage(this)">
+    <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27_1" checked>
+    <div>
+      <div class="conf-voyage-name">⭐ Ramadan 2027 — 5 au 15 février</div>
+      <div class="conf-voyage-sub">Omra ramadan confort 5 au 15 février 2027 / Omra Ramadan 5 au 15 février 2027</div>
+    </div>
+  </label>
+  <label class="conf-voyage-item" onclick="dvSelectConfVoyage(this)">
+    <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27_2">
+    <div>
+      <div class="conf-voyage-name">⭐ Ramadan 2027 — 9 au 21 février</div>
+      <div class="conf-voyage-sub">Omra ramadan 9 au 21 février 2027</div>
+    </div>
+  </label>
+  <label class="conf-voyage-item" onclick="dvSelectConfVoyage(this)">
+    <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27_3">
+    <div>
+      <div class="conf-voyage-name">⭐ Ramadan 2027 — 25 février au 10 mars</div>
+      <div class="conf-voyage-sub">Omra ramadan 25 février au 10 mars 2027</div>
+    </div>
+  </label>
+</div>
       </div>
     </div>
     <div class="conf-modal-actions">
@@ -1118,13 +1134,19 @@ function dvToggle(id){
 /* ════ 1. DASHBOARD ════ */
 const API="https://script.google.com/macros/s/AKfycbzs7fJffQ7j66HZFfFn0qGM7Dey8p376Eeokb9gepzSrsT-oH0VCwN6d1EHQnplDCbEVg/exec";
 const PLANNING={
-  ram27:{id:"1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE",c:"Omra Confort Ramadan 2027",e:"Omra Eco Ramadan 2027"}
+  ram27_1:{id:"1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE",c:"Omra ramadan confort 5 au 15 février 2027",e:"Omra Ramadan 5 au 15 février 2027"},
+  ram27_2:{id:"1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE",c:"Omra ramadan 9 au 21 février 2027",e:"Omra ramadan 9 au 21 février 2027"},
+  ram27_3:{id:"1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE",c:"Omra ramadan 25 février au 10 mars 2027",e:"Omra ramadan 25 février au 10 mars 2027"}
 };
+  
 const SCRIPT_PRE="https://script.google.com/macros/s/AKfycbweUWXKYozNVwkajFkwASL_oNPnflvpDQS8xrTKYzORqcaHG0LLu-wNgk9J2XZKrV58/exec";
 const SCRIPT_PAI="https://script.google.com/macros/s/AKfycbwqbxXlMCEo0W0cdAz6kmUy5tEBnMFQ9uqFNwVDb4IYD745LX0qeRIy0Fl3DbbwFnskqQ/exec";
 const VOYAGES_CFG=[
-  {key:"ram27",name:"Omra Ramadan 2027",sub:"Ramadan 1448 · Très demandé",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"}
+  {key:"ram27_1",name:"Ramadan 2027 — 5 au 15 fév.",sub:"Ramadan 1448 · Très demandé",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"},
+  {key:"ram27_2",name:"Ramadan 2027 — 9 au 21 fév.",sub:"Ramadan 1448",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"},
+  {key:"ram27_3",name:"Ramadan 2027 — 25 fév. au 10 mars",sub:"Ramadan 1448",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"}
 ];
+  
 let S={key:null,name:null},detailCache={};
 function formUrl(base,key){const p=PLANNING[key];return base+"?planning_id="+p.id+"&onglet_confort="+encodeURIComponent(p.c)+"&onglet_eco="+encodeURIComponent(p.e);}
 function jsonp(params){return new Promise(function(resolve,reject){const cb="cb_"+Math.random().toString(36).slice(2);const t=setTimeout(function(){cleanup();reject(new Error("timeout"));},4000);function cleanup(){clearTimeout(t);delete window[cb];if(s.parentNode)s.parentNode.removeChild(s);}window[cb]=function(data){cleanup();resolve(data);};const s=document.createElement("script");s.src=API+"?"+params+"&callback="+cb;s.onerror=function(){cleanup();reject(new Error("réseau"));};document.body.appendChild(s);});}
@@ -1219,7 +1241,12 @@ const DV_HOTELS_MEDINE = [
   {name:"Autre / Personnalisé",stars:0,distance:0,walking:0,transport:"walking",shuttle:false,shuttle24:false,custom:true},
 ];
 /* ════ 3. CONFIG ════ */
-const DV_VOYAGES=[{code:'RAM27',label:'Ramadan 2027'},{code:'PERSO',label:'Omra personnalisée'}];
+const DV_VOYAGES=[
+  {code:'RAM27_1',label:'Ramadan 2027 (5 au 15 février)'},
+  {code:'RAM27_2',label:'Ramadan 2027 (9 au 21 février)'},
+  {code:'RAM27_3',label:'Ramadan 2027 (25 février au 10 mars)'},
+  {code:'PERSO',label:'Omra personnalisée'}
+];
 const DV_FORMULES_STORAGE='safaomra_formules_v1';
 function dvLoadFormulesList(){
   try{const raw=localStorage.getItem(DV_FORMULES_STORAGE);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length)return arr;}}catch(e){}
@@ -2042,7 +2069,9 @@ document.getElementById('dv-modal-tarifs').addEventListener('click',e=>{if(e.tar
 /* ════ CONFIRMATION DEVIS → FORMULAIRE APPS SCRIPT ════ */
 const DV_CONF_URL = 'https://script.google.com/macros/s/AKfycbzHWN15wIQaygB7UlIRSjvnlJxlSf1VU0LS0tv6tCHchX6BJuFsfsVarcLQOEasBQexug/exec';
 const DV_CONF_PLANNINGS = {
-  ram27: { id:'1n8bcvZnD1933k2RsYUh9f5MkSfosxdikISYO_-HcI0M', confort:'Omra%20Confort%20Ramadan%202027', eco:'Omra%20Eco%20Ramadan%202027' }
+  ram27_1: { id:'1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE', confort:encodeURIComponent('Omra ramadan confort 5 au 15 février 2027'), eco:encodeURIComponent('Omra Ramadan 5 au 15 février 2027') },
+  ram27_2: { id:'1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE', confort:encodeURIComponent('Omra ramadan 9 au 21 février 2027'), eco:encodeURIComponent('Omra ramadan 9 au 21 février 2027') },
+  ram27_3: { id:'1Cuisqy2EoIvyF83Kt7zqxYBGtAcVCO5wAzykzuJA5fE', confort:encodeURIComponent('Omra ramadan 25 février au 10 mars 2027'), eco:encodeURIComponent('Omra ramadan 25 février au 10 mars 2027') }
 };
 
 document.getElementById('dv-btn-confirmation').addEventListener('click', dvOuvrirModalConfirmation);
@@ -2116,8 +2145,8 @@ function dvOuvrirModalConfirmation() {
     '<span class="conf-badge ' + badgeClass + '">Formule ' + formule + '</span>';
 
   // Auto-sélection voyage
-  const codeMap = { 'RAM27':'ram27' };
-  const autoKey = codeMap[code] || 'ram27';
+  const codeMap = { 'RAM27_1':'ram27_1', 'RAM27_2':'ram27_2', 'RAM27_3':'ram27_3' };
+  const autoKey = codeMap[code] || 'ram27_1';
   document.querySelectorAll('input[name="conf-voyage"]').forEach(r => {
     r.checked = (r.value === autoKey);
     const item = r.closest('.conf-voyage-item');
