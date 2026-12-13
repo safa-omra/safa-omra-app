@@ -792,8 +792,8 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
         </div>
         <div style="display:flex;align-items:flex-end;">
           <div style="width:100%;">
-            <label style="color:var(--txt3);">Nb adultes (auto)</label>
-            <input id="dv-q-adulte" type="number" min="0" value="1" style="background:#f3f0ea;color:var(--txt3);cursor:default;" readonly tabindex="-1" title="Places des chambres moins les enfants avec lit (ceux-ci prennent une place de chambre ; les enfants sans lit et les bébés partagent un lit existant)">
+            <label>Nb adultes</label>
+            <input id="dv-q-adulte" type="number" min="0" value="1">
           </div>
         </div>
       </div>
@@ -1633,12 +1633,8 @@ function dvRender(){
 
   // ── Calcul total voyageurs (doit être AVANT les pills) ──
 
-let dvTotalPlacesChambres=0;
-dvChambres.forEach(c=>{const q=Number(c.qty)||0;const pl=Number(c.places)||(persParChambre2[c.type]||1);dvTotalPlacesChambres+=q*pl;});
-// Enfants (avec ou sans lit) occupent une place de chambre : ils sont déduits des places.
-// Les bébés ne prennent pas de place (tarif forfaitaire séparé).
-const nbAdultesAuto=Math.max(0,dvTotalPlacesChambres-qESL-qEAL);
-document.getElementById('dv-q-adulte').value=nbAdultesAuto;
+// Nombre d'adultes saisi à la main (champ Nb adultes).
+const nbAdultesAuto=Number(document.getElementById('dv-q-adulte').value)||0;
 const nbEnfantsSL=qESL, nbEnfantsAL=qEAL, nbBebesSL=qBSL, nbBebesAL=qBAL;
 let nbExtrasTotal=0;
 dvChambres.forEach(c=>{(c.extras||[]).forEach(ex=>{nbExtrasTotal+=(Number(ex.qty)||0);});});
