@@ -806,11 +806,11 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
             <div class="dv-section-head collapsible" onclick="dvToggle('enfants')">
               <div class="dv-section-title"><span class="s-ico">🧒</span> Enfants &amp; bébés</div>
               <div class="dv-section-toggle">
-                <span id="dv-toggle-label-enfants">Afficher</span>
-                <span class="dv-section-arrow" id="dv-arrow-enfants">▼</span>
+                <span id="dv-toggle-label-enfants">Masquer</span>
+                <span class="dv-section-arrow open" id="dv-arrow-enfants">▼</span>
               </div>
             </div>
-            <div class="dv-section-body hidden" id="dv-body-enfants">
+            <div class="dv-section-body" id="dv-body-enfants">
               <div class="dv-cat-block">
                 <div class="dv-cat-title">Enfants (2–11 ans)</div>
                 <div class="dv-cat-sub">Sans lit à l'hôtel</div>
@@ -1635,9 +1635,9 @@ function dvRender(){
 
 let dvTotalPlacesChambres=0;
 dvChambres.forEach(c=>{const q=Number(c.qty)||0;const pl=Number(c.places)||(persParChambre2[c.type]||1);dvTotalPlacesChambres+=q*pl;});
-// Les enfants "avec lit" occupent une place de chambre (déduite des adultes) ; les enfants
-// "sans lit" et les bébés partagent un lit existant et ne réduisent pas les places disponibles.
-const nbAdultesAuto=Math.max(0,dvTotalPlacesChambres-qEAL);
+// Enfants (avec ou sans lit) occupent une place de chambre : ils sont déduits des places.
+// Les bébés ne prennent pas de place (tarif forfaitaire séparé).
+const nbAdultesAuto=Math.max(0,dvTotalPlacesChambres-qESL-qEAL);
 document.getElementById('dv-q-adulte').value=nbAdultesAuto;
 const nbEnfantsSL=qESL, nbEnfantsAL=qEAL, nbBebesSL=qBSL, nbBebesAL=qBAL;
 let nbExtrasTotal=0;
