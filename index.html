@@ -683,14 +683,27 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
             </div>
             <div class="dv-section-body">
               <div>
-                <label for="dv-voyage">Voyage</label>
-                <select id="dv-voyage">
-                  <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">Omra Ramadan 2027 — 5 au 15 février</option>
-                  <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">Omra Ramadan 2027 — 9 au 21 février</option>
-                  <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">Omra Ramadan 2027 — 25 février au 10 mars</option>
-                  <option value="PERSO|Omra personnalisée">Omra personnalisée</option>
+                <label for="dv-voyage-main">Voyage</label>
+                <select id="dv-voyage-main">
+                  <option value="RAM27">Omra Ramadan 2027</option>
+                  <option value="PERSO">Omra personnalisée</option>
                 </select>
               </div>
+              <div id="dv-voyage-date-wrap">
+                <label for="dv-voyage-date">Dates</label>
+                <select id="dv-voyage-date">
+                  <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">5 au 15 février</option>
+                  <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">9 au 21 février</option>
+                  <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">25 février au 10 mars</option>
+                </select>
+              </div>
+              <!-- Source de vérité utilisée par le reste de l'app (inchangé en interne) -->
+              <select id="dv-voyage" style="display:none">
+                <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">Omra Ramadan 2027 — 5 au 15 février</option>
+                <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">Omra Ramadan 2027 — 9 au 21 février</option>
+                <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">Omra Ramadan 2027 — 25 février au 10 mars</option>
+                <option value="PERSO|Omra personnalisée">Omra personnalisée</option>
+              </select>
               <div>
                 <label for="dv-formule">Formule</label>
                 <select id="dv-formule"></select>
@@ -1943,6 +1956,24 @@ document.getElementById('dv-modal-saved').addEventListener('click', e=>{
 });
 /* ════ 9. EVENTS ════ */
 document.getElementById('dv-voyage').addEventListener('change',()=>{document.getElementById('dv-ref').value=dvRandRef();dvAppliquerTarifs();dvRender();});
+/* Sélecteur Voyage à 2 niveaux : famille (Ramadan 2027 / Personnalisée) + date si Ramadan.
+   dv-voyage reste la source de vérité réelle, inchangée pour le reste de l'app. */
+function dvSyncVoyageSelect(){
+  const main=document.getElementById('dv-voyage-main').value;
+  const dateWrap=document.getElementById('dv-voyage-date-wrap');
+  const hidden=document.getElementById('dv-voyage');
+  if(main==='RAM27'){
+    dateWrap.style.display='';
+    hidden.value=document.getElementById('dv-voyage-date').value;
+  }else{
+    dateWrap.style.display='none';
+    hidden.value='PERSO|Omra personnalisée';
+  }
+  hidden.dispatchEvent(new Event('change'));
+}
+document.getElementById('dv-voyage-main').addEventListener('change',dvSyncVoyageSelect);
+document.getElementById('dv-voyage-date').addEventListener('change',dvSyncVoyageSelect);
+dvSyncVoyageSelect();
 document.getElementById('dv-formule').addEventListener('change',()=>{dvAppliquerTarifs();dvRender();});
 document.getElementById('dv-vol').addEventListener('change',function(){
   document.getElementById('dv-vol-depart-wrap').style.display=this.checked?'block':'none';
