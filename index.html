@@ -2017,7 +2017,7 @@ function dvBuildModal(){
         sel.setAttribute('data-cfg',cfg);sel.setAttribute('data-field',field);
         const optE=document.createElement('option');optE.value='';optE.textContent='— Aucun —';if(!selVal)optE.selected=true;sel.appendChild(optE);
         liste.forEach(function(h){const o=document.createElement('option');o.value=h.name;o.textContent=h.name+(h.stars>0?' ('+h.stars+'★)':'');if(h.name===selVal)o.selected=true;sel.appendChild(o);});
-        sel.addEventListener('change',function(){const[c2,f2]=this.dataset.cfg.split('_');DV_CFG[c2][f2][this.dataset.field]=this.value;});
+        sel.addEventListener('change',function(){const[c2,f2]=dvSplitFid(this.dataset.cfg);DV_CFG[c2][f2][this.dataset.field]=this.value;});
         return sel;
       }
       function dvBuildNuitsInp(val,cfg,field){
@@ -2025,7 +2025,7 @@ function dvBuildModal(){
         inp.style.cssText='width:100%;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font-size:12px;background:#fdfcf9;color:var(--ink);';
         inp.setAttribute('data-cfg',cfg);inp.setAttribute('data-field',field);
         if(val!==undefined&&val!=='')inp.value=val;
-        inp.addEventListener('input',function(){const[c2,f2]=this.dataset.cfg.split('_');DV_CFG[c2][f2][this.dataset.field]=this.value;});
+        inp.addEventListener('input',function(){const[c2,f2]=dvSplitFid(this.dataset.cfg);DV_CFG[c2][f2][this.dataset.field]=this.value;});
         return inp;
       }
       function dvHotelCell2(lbTxt,child){
@@ -2049,9 +2049,10 @@ function dvBuildModal(){
     });
     panelsBox.appendChild(panel);
   });
-  panelsBox.querySelectorAll('input[data-cfg][data-field]').forEach(inp=>{inp.addEventListener('input',()=>{const[code,f]=inp.dataset.cfg.split('_');DV_CFG[code][f][inp.dataset.field]=inp.value;});});
-  panelsBox.querySelectorAll('input[data-cfg][data-supp-idx]').forEach(inp=>{inp.addEventListener('input',()=>{const[code,f]=inp.dataset.cfg.split('_');DV_CFG[code][f].supplements[Number(inp.dataset.suppIdx)][inp.dataset.suppField]=inp.value;});});
-  panelsBox.querySelectorAll('[data-supp-remove]').forEach(btn=>{btn.addEventListener('click',()=>{const[fid,idx]=btn.dataset.suppRemove.split(':');const[code,f]=fid.split('_');DV_CFG[code][f].supplements.splice(Number(idx),1);dvBuildModal();});});
+  function dvSplitFid(fid){const i=fid.lastIndexOf('_');return [fid.slice(0,i),fid.slice(i+1)];}
+  panelsBox.querySelectorAll('input[data-cfg][data-field]').forEach(inp=>{inp.addEventListener('input',()=>{const[code,f]=dvSplitFid(inp.dataset.cfg);DV_CFG[code][f][inp.dataset.field]=inp.value;});});
+  panelsBox.querySelectorAll('input[data-cfg][data-supp-idx]').forEach(inp=>{inp.addEventListener('input',()=>{const[code,f]=dvSplitFid(inp.dataset.cfg);DV_CFG[code][f].supplements[Number(inp.dataset.suppIdx)][inp.dataset.suppField]=inp.value;});});
+  panelsBox.querySelectorAll('[data-supp-remove]').forEach(btn=>{btn.addEventListener('click',()=>{const[fid,idx]=btn.dataset.suppRemove.split(':');const[code,f]=dvSplitFid(fid);DV_CFG[code][f].supplements.splice(Number(idx),1);dvBuildModal();});});
 }
 document.getElementById('dv-btn-open-tarifs').addEventListener('click',()=>{dvBuildModal();document.getElementById('dv-modal-tarifs').classList.add('open');});
 document.getElementById('dv-btn-add-formule').addEventListener('click',()=>{
