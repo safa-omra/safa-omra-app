@@ -1301,9 +1301,17 @@ function dvPopulateFormuleSelect() {
   const code = dvCurrentCode();
   const prevFormule = dvCurrentFormule();
 
+  const formulesDuVoyage = DV_FORMULES.filter(f => {
+    const nom = f.toLowerCase();
+    if (code === 'RAM27_1') return nom.includes('5 au 15 février');
+    if (code === 'RAM27_2') return nom.includes('9 au 21 février');
+    if (code === 'RAM27_3') return nom.includes('25 février au 10 mars');
+    return true;
+  });
+
   const esc = s => String(s).replace(/"/g, '&quot;');
 
-  sel.innerHTML = DV_FORMULES.map(f =>
+  sel.innerHTML = formulesDuVoyage.map(f =>
     '<option value="' + code + '::' + esc(f) + '">' +
     f +
     '</option>'
