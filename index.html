@@ -1696,12 +1696,17 @@ document.getElementById('dv-out-chambre').innerHTML = '<div style="display:flex;
   const hotelsDetail=[];
   
 
+  // Chambre facturée au tarif adulte uniquement pour les adultes présents ;
+  // enfants et bébés avec lit occupent la place mais sont facturés sur leur propre ligne.
+  let adultesRestants=Number(nbAdultesAuto)||0;
   dvChambres.forEach(c=>{
     const qty=Number(c.qty)||0;
     if(qty<=0)return;
     const capacite=persParChambre2[c.type]||1;
     const places=Number(c.places)||capacite;
-    const nbPers=places*qty;
+    const nbPers=Math.min(places*qty,adultesRestants);
+    adultesRestants-=nbPers;
+    if(nbPers<=0)return;
     const supp=dvGetSuppChambre(c.type);
     const pu=pABase+supp;
     const ligne=nbPers*pu;
