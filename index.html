@@ -685,9 +685,9 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
               <div>
                 <label for="dv-voyage">Voyage</label>
                 <select id="dv-voyage">
-                  <option value="RAM27_1|Ramadan 2027 (5 au 15 février)">Ramadan 2027 — 5 au 15 février</option>
-                  <option value="RAM27_2|Ramadan 2027 (9 au 21 février)">Ramadan 2027 — 9 au 21 février</option>
-                  <option value="RAM27_3|Ramadan 2027 (25 février au 10 mars)">Ramadan 2027 — 25 février au 10 mars</option>
+                  <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">Omra Ramadan 2027 — 5 au 15 février</option>
+                  <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">Omra Ramadan 2027 — 9 au 21 février</option>
+                  <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">Omra Ramadan 2027 — 25 février au 10 mars</option>
                   <option value="PERSO|Omra personnalisée">Omra personnalisée</option>
                 </select>
               </div>
@@ -1082,21 +1082,21 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
   <label class="conf-voyage-item selected" onclick="dvSelectConfVoyage(this)">
     <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27_1" checked>
     <div>
-      <div class="conf-voyage-name">⭐ Ramadan 2027 — 5 au 15 février</div>
+      <div class="conf-voyage-name">⭐ Omra Ramadan 2027 — 5 au 15 février</div>
       <div class="conf-voyage-sub">Omra ramadan confort 5 au 15 février 2027 / Omra Ramadan 5 au 15 février 2027</div>
     </div>
   </label>
   <label class="conf-voyage-item" onclick="dvSelectConfVoyage(this)">
     <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27_2">
     <div>
-      <div class="conf-voyage-name">⭐ Ramadan 2027 — 9 au 21 février</div>
+      <div class="conf-voyage-name">⭐ Omra Ramadan 2027 — 9 au 21 février</div>
       <div class="conf-voyage-sub">Omra ramadan 9 au 21 février 2027</div>
     </div>
   </label>
   <label class="conf-voyage-item" onclick="dvSelectConfVoyage(this)">
     <input type="radio" name="conf-voyage" class="conf-voyage-radio" value="ram27_3">
     <div>
-      <div class="conf-voyage-name">⭐ Ramadan 2027 — 25 février au 10 mars</div>
+      <div class="conf-voyage-name">⭐ Omra Ramadan 2027 — 25 février au 10 mars</div>
       <div class="conf-voyage-sub">Omra ramadan 25 février au 10 mars 2027</div>
     </div>
   </label>
@@ -1142,9 +1142,9 @@ const PLANNING={
 const SCRIPT_PRE="https://script.google.com/macros/s/AKfycbweUWXKYozNVwkajFkwASL_oNPnflvpDQS8xrTKYzORqcaHG0LLu-wNgk9J2XZKrV58/exec";
 const SCRIPT_PAI="https://script.google.com/macros/s/AKfycbwqbxXlMCEo0W0cdAz6kmUy5tEBnMFQ9uqFNwVDb4IYD745LX0qeRIy0Fl3DbbwFnskqQ/exec";
 const VOYAGES_CFG=[
-  {key:"ram27_1",name:"Ramadan 2027 — 5 au 15 fév.",sub:"Ramadan 1448 · Très demandé",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"},
-  {key:"ram27_2",name:"Ramadan 2027 — 9 au 21 fév.",sub:"Ramadan 1448",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"},
-  {key:"ram27_3",name:"Ramadan 2027 — 25 fév. au 10 mars",sub:"Ramadan 1448",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"}
+  {key:"ram27_1",name:"Omra Ramadan 2027 — 5 au 15 fév.",sub:"Ramadan 1448 · Très demandé",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"},
+  {key:"ram27_2",name:"Omra Ramadan 2027 — 9 au 21 fév.",sub:"Ramadan 1448",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"},
+  {key:"ram27_3",name:"Omra Ramadan 2027 — 25 fév. au 10 mars",sub:"Ramadan 1448",ico:"⭐",bg:"#EEEDFE",pill:"Prochainement",pc:"#534AB7",pbg:"#EEEDFE"}
 ];
   
 let S={key:null,name:null},detailCache={};
