@@ -677,57 +677,23 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
           </div>
 
           <!-- SECTION : Voyage -->
-<div class="dv-section">
-  <div class="dv-section-head">
-    <div class="dv-section-title">Voyage</div>
-  </div>
-
-  <div class="dv-section-body">
-
-    <div>
-      <label for="dv-voyage">Voyage</label>
-      <select id="dv-voyage">
-        <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">
-          Omra Ramadan 2027 — 5 au 15 février
-        </option>
-        <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">
-          Omra Ramadan 2027 — 9 au 21 février
-        </option>
-        <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">
-          Omra Ramadan 2027 — 25 février au 10 mars
-        </option>
-        <option value="PERSO|Omra personnalisée">
-          Omra personnalisée
-        </option>
-      </select>
-    </div>
-
-    <div>
-      <label for="dv-formule">Formule</label>
-      <select id="dv-formule"></select>
-    </div>->
           <div class="dv-section">
             <div class="dv-section-head">
               <div class="dv-section-title"><span class="s-ico"></span> Voyage</div>
             </div>
             <div class="dv-section-body">
               <div>
-                <label for="dv-voyage-main">Voyage</label>
-                <select id="dv-voyage-main">
-                  <option value="RAM27">Omra Ramadan 2027</option>
-                  <option value="PERSO">Omra personnalisée</option>
+                <label for="dv-voyage">Voyage</label>
+                <select id="dv-voyage">
+                  <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">Omra Ramadan 2027 — 5 au 15 février</option>
+                  <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">Omra Ramadan 2027 — 9 au 21 février</option>
+                  <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">Omra Ramadan 2027 — 25 février au 10 mars</option>
+                  <option value="PERSO|Omra personnalisée">Omra personnalisée</option>
                 </select>
               </div>
-              <!-- Source de vérité utilisée par le reste de l'app (inchangé en interne) -->
-              <select id="dv-voyage" style="display:none">
-                <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">Omra Ramadan 2027 — 5 au 15 février</option>
-                <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">Omra Ramadan 2027 — 9 au 21 février</option>
-                <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">Omra Ramadan 2027 — 25 février au 10 mars</option>
-                <option value="PERSO|Omra personnalisée">Omra personnalisée</option>
-              </select>
               <div>
                 <label for="dv-formule">Formule</label>
-                <!-- Pour Ramadan 2027 : les dates sont regroupées ici même, via des optgroup -->
+                <!-- La liste est filtrée par date : une formule nommée par date n'apparaît que pour sa date -->
                 <select id="dv-formule"></select>
               </div>
 
@@ -1290,38 +1256,38 @@ function dvLoadFormulesList(){
 let DV_FORMULES=dvLoadFormulesList();
 function dvSaveFormulesList(){try{localStorage.setItem(DV_FORMULES_STORAGE,JSON.stringify(DV_FORMULES));}catch(e){}}
 
-/* Codes + libellés dates Ramadan 2027, lus depuis le select caché dv-voyage (source de vérité). */
-function dvRam27CodesEtDates(){
-  return Array.from(document.getElementById('dv-voyage').options)
-    .filter(o=>o.value.startsWith('RAM27_'))
-    .map(o=>{const[code,label]=o.value.split('|');const m=label.match(/\(([^)]+)\)/);return{code,dateLabel:m?m[1]:label};});
+/* Libellé de date pour un code RAM27, lu depuis les options de #dv-voyage (ex. "5 au 15 février"). */
+function dvDateLabelPourCode(code){
+  const opt=Array.from(document.getElementById('dv-voyage').options).find(o=>o.value.startsWith(code+'|'));
+  if(!opt)return null;
+  const m=opt.value.split('|')[1].match(/\(([^)]+)\)/);
+  return m?m[1]:null;
 }
-function dvPopulateFormuleSelect() {
-  const sel = document.getElementById('dv-formule');
-  const code = dvCurrentCode();
-  const prevFormule = dvCurrentFormule();
-
-  const formulesDuVoyage = DV_FORMULES.filter(f => {
-    const nom = f.toLowerCase();
-    if (code === 'RAM27_1') return nom.includes('5 au 15 février');
-    if (code === 'RAM27_2') return nom.includes('9 au 21 février');
-    if (code === 'RAM27_3') return nom.includes('25 février au 10 mars');
-    return true;
-  });
-
-  const esc = s => String(s).replace(/"/g, '&quot;');
-
-  sel.innerHTML = formulesDuVoyage.map(f =>
-    '<option value="' + code + '::' + esc(f) + '">' +
-    f +
-    '</option>'
-  ).join('');
-
-  const target = Array.from(sel.options).find(
-    o => dvFormuleOfValue(o.value) === prevFormule
-  ) || sel.options[0];
-
-  if (target) sel.value = target.value;
+/* Une formule "appartient" à une date si son nom contient le libellé de cette date
+   (ex. "Omra ramadan confort 5 au 15 février 2027" contient "5 au 15 février"). */
+function dvFormuleCorrespondDate(formule,dateLabel){
+  return String(formule).toLowerCase().includes(String(dateLabel).toLowerCase());
+}
+function dvPopulateFormuleSelect(){
+  const sel=document.getElementById('dv-formule');
+  const code=dvCurrentCode();
+  const prevFormule=dvCurrentFormule();
+  const esc=s=>String(s).replace(/"/g,'&quot;');
+  const dateLabel=dvDateLabelPourCode(code);
+  let liste;
+  if(dateLabel){
+    // Voyage Ramadan 2027 : ne garder que les formules déjà nommées pour cette date précise.
+    const matched=DV_FORMULES.filter(f=>dvFormuleCorrespondDate(f,dateLabel));
+    liste=matched.length?matched:DV_FORMULES; // repli : rien ne correspond, on affiche tout plutôt qu'une liste vide
+  }else{
+    // Omra personnalisée : formules génériques, pas déjà rattachées à une date Ramadan précise.
+    const toutesDates=['RAM27_1','RAM27_2','RAM27_3'].map(dvDateLabelPourCode).filter(Boolean);
+    const generiques=DV_FORMULES.filter(f=>!toutesDates.some(dl=>dvFormuleCorrespondDate(f,dl)));
+    liste=generiques.length?generiques:DV_FORMULES;
+  }
+  sel.innerHTML=liste.map(f=>'<option value="'+code+'::'+esc(f)+'">'+f+'</option>').join('');
+  const target=Array.from(sel.options).find(o=>dvFormuleOfValue(o.value)===prevFormule)||sel.options[0];
+  if(target)sel.value=target.value;
 }
 function dvFormuleOfValue(v){const i=v.indexOf('::');return i>=0?v.slice(i+2):v;}
 function dvSelectFormuleByName(name){
@@ -1916,17 +1882,16 @@ function dvCollectSnapshot(){
 }
 
 function dvApplySnapshot(snap){
-  // dv-voyage et dv-formule dépendent l'un de l'autre (menu Formule regroupé par date) :
+  // dv-voyage et dv-formule dépendent l'un de l'autre (la liste Formule dépend de la date choisie) :
   // on les restaure dans le bon ordre avant la boucle générique.
   if(snap.fields['dv-voyage']!==undefined){
     document.getElementById('dv-voyage').value=snap.fields['dv-voyage'];
-    const code=snap.fields['dv-voyage'].split('|')[0];
     dvPopulateFormuleSelect();
   }
   if(snap.fields['dv-formule']!==undefined){
     const fSel=document.getElementById('dv-formule');
     fSel.value=snap.fields['dv-formule'];
-    // Devis enregistrés avant la fusion Date+Formule : la valeur stockée était le nom de formule seul.
+    // Devis enregistrés avant l'introduction du filtrage par date : la valeur stockée était le nom de formule seul.
     if(fSel.value!==snap.fields['dv-formule'])dvSelectFormuleByName(snap.fields['dv-formule']);
   }
   Object.keys(snap.fields).forEach(id=>{if(id==='dv-voyage'||id==='dv-formule')return;const el=document.getElementById(id);if(el)el.value=snap.fields[id];});
@@ -2028,28 +1993,13 @@ document.getElementById('dv-modal-saved').addEventListener('click', e=>{
   if(e.target.id==='dv-modal-saved')document.getElementById('dv-modal-saved').classList.remove('open');
 });
 /* ════ 9. EVENTS ════ */
-document.getElementById('dv-voyage').addEventListener('change',()=>{document.getElementById('dv-ref').value=dvRandRef();dvAppliquerTarifs();dvRender();});
-/* Sélecteur Voyage à 2 niveaux : famille (Omra Ramadan 2027 / Omra personnalisée), puis le menu
-   Formule regroupe lui-même les dates (optgroup) quand Ramadan 2027 est choisi.
-   dv-voyage (caché) reste la source de vérité réelle, inchangée pour le reste de l'app. */
-function dvSyncVoyageFromFormule(){
-  const code=document.getElementById('dv-formule').value.split('::')[0];
-  const hidden=document.getElementById('dv-voyage');
-  const opt=Array.from(hidden.options).find(o=>o.value.startsWith(code+'|'));
-  if(opt && hidden.value!==opt.value){hidden.value=opt.value;hidden.dispatchEvent(new Event('change'));}
-}document.getElementById('dv-voyage').addEventListener('change', () => {
+document.getElementById('dv-voyage').addEventListener('change',()=>{
   dvPopulateFormuleSelect();
-  document.getElementById('dv-ref').value = dvRandRef();
+  document.getElementById('dv-ref').value=dvRandRef();
   dvAppliquerTarifs();
   dvRender();
 });
-
-document.getElementById('dv-formule').addEventListener('change', () => {
-  dvAppliquerTarifs();
-  dvRender();
-});
-
-dvPopulateFormuleSelect();
+document.getElementById('dv-formule').addEventListener('change',()=>{dvAppliquerTarifs();dvRender();});
 dvPopulateFormuleSelect();
 document.getElementById('dv-vol').addEventListener('change',function(){
   document.getElementById('dv-vol-depart-wrap').style.display=this.checked?'block':'none';
