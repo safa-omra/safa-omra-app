@@ -677,6 +677,35 @@ html{scroll-behavior:smooth} body{background:var(--fond);color:var(--encre);font
           </div>
 
           <!-- SECTION : Voyage -->
+<div class="dv-section">
+  <div class="dv-section-head">
+    <div class="dv-section-title">Voyage</div>
+  </div>
+
+  <div class="dv-section-body">
+
+    <div>
+      <label for="dv-voyage">Voyage</label>
+      <select id="dv-voyage">
+        <option value="RAM27_1|Omra Ramadan 2027 (5 au 15 février)">
+          Omra Ramadan 2027 — 5 au 15 février
+        </option>
+        <option value="RAM27_2|Omra Ramadan 2027 (9 au 21 février)">
+          Omra Ramadan 2027 — 9 au 21 février
+        </option>
+        <option value="RAM27_3|Omra Ramadan 2027 (25 février au 10 mars)">
+          Omra Ramadan 2027 — 25 février au 10 mars
+        </option>
+        <option value="PERSO|Omra personnalisée">
+          Omra personnalisée
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label for="dv-formule">Formule</label>
+      <select id="dv-formule"></select>
+    </div>->
           <div class="dv-section">
             <div class="dv-section-head">
               <div class="dv-section-title"><span class="s-ico"></span> Voyage</div>
@@ -1267,28 +1296,24 @@ function dvRam27CodesEtDates(){
     .filter(o=>o.value.startsWith('RAM27_'))
     .map(o=>{const[code,label]=o.value.split('|');const m=label.match(/\(([^)]+)\)/);return{code,dateLabel:m?m[1]:label};});
 }
-function dvPopulateFormuleSelect(){
-  const sel=document.getElementById('dv-formule');
-  const prevFormule=dvCurrentFormule();
-  const mainEl=document.getElementById('dv-voyage-main');
-  const main=mainEl?mainEl.value:(dvCurrentCode()==='PERSO'?'PERSO':'RAM27');
-  const esc=s=>String(s).replace(/"/g,'&quot;');
-  if(main==='PERSO'){
-    sel.innerHTML=DV_FORMULES.map(f=>'<option value="PERSO::'+esc(f)+'">'+f+'</option>').join('');
-  }else{
-    sel.innerHTML=dvRam27CodesEtDates().map(({code,dateLabel})=>
-      '<optgroup label="'+esc(dateLabel)+'">'+
-      DV_FORMULES.map(f=>'<option value="'+code+'::'+esc(f)+'">'+f+'</option>').join('')+
-      '</optgroup>'
-    ).join('');
-  }
-  // Garde la même formule sélectionnée si possible ; sinon garde le même code (date) si possible.
-  const prevCode=dvCurrentCode();
-  let target=Array.from(sel.options).find(o=>o.value.split('::')[0]===prevCode&&dvFormuleOfValue(o.value)===prevFormule)
-         ||Array.from(sel.options).find(o=>dvFormuleOfValue(o.value)===prevFormule)
-         ||sel.options[0];
-  if(target)sel.value=target.value;
-  dvSyncVoyageFromFormule();
+function dvPopulateFormuleSelect() {
+  const sel = document.getElementById('dv-formule');
+  const code = dvCurrentCode();
+  const prevFormule = dvCurrentFormule();
+
+  const esc = s => String(s).replace(/"/g, '&quot;');
+
+  sel.innerHTML = DV_FORMULES.map(f =>
+    '<option value="' + code + '::' + esc(f) + '">' +
+    f +
+    '</option>'
+  ).join('');
+
+  const target = Array.from(sel.options).find(
+    o => dvFormuleOfValue(o.value) === prevFormule
+  ) || sel.options[0];
+
+  if (target) sel.value = target.value;
 }
 function dvFormuleOfValue(v){const i=v.indexOf('::');return i>=0?v.slice(i+2):v;}
 function dvSelectFormuleByName(name){
@@ -1888,7 +1913,6 @@ function dvApplySnapshot(snap){
   if(snap.fields['dv-voyage']!==undefined){
     document.getElementById('dv-voyage').value=snap.fields['dv-voyage'];
     const code=snap.fields['dv-voyage'].split('|')[0];
-    document.getElementById('dv-voyage-main').value=(code==='PERSO')?'PERSO':'RAM27';
     dvPopulateFormuleSelect();
   }
   if(snap.fields['dv-formule']!==undefined){
@@ -2005,9 +2029,19 @@ function dvSyncVoyageFromFormule(){
   const hidden=document.getElementById('dv-voyage');
   const opt=Array.from(hidden.options).find(o=>o.value.startsWith(code+'|'));
   if(opt && hidden.value!==opt.value){hidden.value=opt.value;hidden.dispatchEvent(new Event('change'));}
-}
-document.getElementById('dv-voyage-main').addEventListener('change',dvPopulateFormuleSelect);
-document.getElementById('dv-formule').addEventListener('change',()=>{dvSyncVoyageFromFormule();dvAppliquerTarifs();dvRender();});
+}document.getElementById('dv-voyage').addEventListener('change', () => {
+  dvPopulateFormuleSelect();
+  document.getElementById('dv-ref').value = dvRandRef();
+  dvAppliquerTarifs();
+  dvRender();
+});
+
+document.getElementById('dv-formule').addEventListener('change', () => {
+  dvAppliquerTarifs();
+  dvRender();
+});
+
+dvPopulateFormuleSelect();
 dvPopulateFormuleSelect();
 document.getElementById('dv-vol').addEventListener('change',function(){
   document.getElementById('dv-vol-depart-wrap').style.display=this.checked?'block':'none';
