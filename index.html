@@ -1601,7 +1601,39 @@ document.getElementById('dv-btn-add-chambre').addEventListener('click',function(
 });
 
 /* ════ 7. RENDER APERÇU ════ */
+/* Chambres déduites des personnes en chambre : adultes + enfants et bébés AVEC lit.
+   Les enfants et bébés SANS lit partagent un lit existant et ne prennent pas de place. */
+function dvRoomsPourPersonnes(n){
+  const rooms=[];
+  let reste=n;
+  while(reste>0){
+    const take=Math.min(4,reste);
+    const type=take>=4?'Quadruple':take===3?'Triple':take===2?'Double':'Individuelle';
+    rooms.push({type,qty:1,places:take});
+    reste-=take;
+  }
+  return rooms;
+}
+let dvLastRoomSig=null;
+function dvSyncRoomsFromCounts(){
+  const v=id=>Number(document.getElementById(id).value)||0;
+  const ad=v('dv-q-adulte'),esl=v('dv-q-enfant-sl'),eal=v('dv-q-enfant-al'),bsl=v('dv-q-bebe-sl'),bal=v('dv-q-bebe-al');
+  const sig=[ad,esl,eal,bsl,bal].join('|');
+  if(sig===dvLastRoomSig)return;
+  dvLastRoomSig=sig;
+  const newRooms=dvRoomsPourPersonnes(ad+eal+bal);
+  newRooms.forEach((r,i)=>{
+    const old=dvChambres[i]||{};
+    r.hotelMekkah=old.hotelMekkah||'';r.hotelMedine=old.hotelMedine||'';
+    r.customMekkahName=old.customMekkahName||'';r.customMekkahDist=old.customMekkahDist||'';
+    r.customMedineName=old.customMedineName||'';r.customMedineDist=old.customMedineDist||'';
+    r.extras=old.extras||[];
+  });
+  dvChambres=newRooms;
+  dvRenderChambresForm();
+}
 function dvRender(){
+  dvSyncRoomsFromCounts();
   const nom=document.getElementById('dv-nom').value||'—';
   const tel=document.getElementById('dv-tel').value;
   const email=document.getElementById('dv-email').value;
