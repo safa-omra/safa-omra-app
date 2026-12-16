@@ -1258,11 +1258,13 @@ function dvFormulesDeVoyage(code){
 }
 const DV_FORMULES_STORAGE='safaomra_formules_v1';
 function dvLoadFormulesList(){
-  try{const raw=localStorage.getItem(DV_FORMULES_STORAGE);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length)return arr;}}catch(e){}
+  /* Plus de lecture locale : la liste des formules vit uniquement sur le
+     serveur (Apps Script). La valeur ci-dessous n'est qu'un placeholder
+     avant que dvPullTarifsFromServer() ne la remplace. */
   return ['Confort','Éco','Rapport qualité prix'];
 }
 let DV_FORMULES=dvLoadFormulesList();
-function dvSaveFormulesList(){try{localStorage.setItem(DV_FORMULES_STORAGE,JSON.stringify(DV_FORMULES));}catch(e){}}
+function dvSaveFormulesList(){ /* no-op : la persistance passe uniquement par dvPushTarifsToServer() */ }
 
 /* Formules du voyage sélectionné : onglets du planning pour Ramadan 2027, formules standard pour Omra personnalisée. */
 function dvPopulateFormuleSelect(){
@@ -1348,8 +1350,13 @@ const DV_SAVED_API = "https://script.google.com/macros/s/AKfycbw5YUNSDVVJ19m703A
 const DV_TYPES_CH=['Quadruple','Triple','Double','Individuelle'];
 
 function dvDefaultConfig(){const cfg={};DV_VOYAGES.forEach(v=>{cfg[v.code]={};dvFormulesDeVoyage(v.code).forEach(f=>{cfg[v.code][f]={prixAdulte:'',reducEnfantSansLit:'',prixEnfantAvecLit:'',prixBebeSansLit:'300',prixBebeAvecLit:'300',valeurVol:'',hotelMekkah:'',hotelMedine:'',nuitsMekkah:'',nuitsMedine:'',supplements:[{label:'Chambre Double',prix:''},{label:'Chambre Triple',prix:''},{label:'Chambre Individuelle',prix:''},{label:'Guide privé',prix:''},{label:'Ihram',prix:''},{label:'Bagage supplémentaire',prix:''}]};});});return cfg;}
-function dvLoadConfig(){try{const raw=localStorage.getItem(DV_STORAGE);if(!raw)return dvDefaultConfig();const parsed=JSON.parse(raw);const base=dvDefaultConfig();DV_VOYAGES.forEach(v=>dvFormulesDeVoyage(v.code).forEach(f=>{if(parsed[v.code]&&parsed[v.code][f])base[v.code][f]=Object.assign({},base[v.code][f],parsed[v.code][f]);}));return base;}catch(e){return dvDefaultConfig();}}
-function dvSaveConfig(cfg,skipPush){try{localStorage.setItem(DV_STORAGE,JSON.stringify(cfg));}catch(e){} if(!skipPush) dvPushTarifsToServer();}
+function dvLoadConfig(){
+  /* Plus de lecture locale : DV_CFG démarre sur les valeurs par défaut et
+     est remplacé par dvPullTarifsFromServer() dès que le serveur répond.
+     Le serveur (Apps Script) est désormais la seule source de vérité. */
+  return dvDefaultConfig();
+}
+function dvSaveConfig(cfg,skipPush){ if(!skipPush) dvPushTarifsToServer(); }
 let DV_CFG=dvLoadConfig();
 
 /* ════ 3b. SYNC TARIFS AVEC LE SERVEUR (Apps Script) ════
@@ -1358,14 +1365,56 @@ let DV_CFG=dvLoadConfig();
    maintenant avec le même backend Apps Script que les devis enregistrés
    (DV_SAVED_API), pour qu'ils soient partagés entre appareils/navigateurs. */
 let dvTarifsSyncPending=false;
+
+/* Bannière visible en cas d'échec de synchronisation serveur (remplace
+   les anciens console.error silencieux : sans ça, un échec réseau en
+   navigation privée — ou tout autre blocage de script tiers — donnait
+   l'impression que "rien n'a été enregistré" sans aucun signal à l'écran). */
+function dvShowSyncIssue(message, retryFn){
+  let bar = document.getElementById('dv-sync-banner');
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'dv-sync-banner';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#B23A2E;color:#fff;padding:10px 16px;font-size:13px;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);';
+    document.body.prepend(bar);
+  }
+  bar.innerHTML='';
+  const span=document.createElement('span');
+  span.textContent=message;
+  bar.appendChild(span);
+  if(retryFn){
+    const btn=document.createElement('button');
+    btn.textContent='Réessayer';
+    btn.style.cssText='background:#fff;color:#B23A2E;border:none;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer;';
+    btn.onclick=function(){ dvHideSyncIssue(); retryFn(); };
+    bar.appendChild(btn);
+  }
+  const closeBtn=document.createElement('button');
+  closeBtn.textContent='✕';
+  closeBtn.style.cssText='background:transparent;border:none;color:#fff;font-size:16px;cursor:pointer;';
+  closeBtn.onclick=dvHideSyncIssue;
+  bar.appendChild(closeBtn);
+}
+function dvHideSyncIssue(){
+  const bar=document.getElementById('dv-sync-banner');
+  if(bar) bar.remove();
+}
+
 function dvPushTarifsToServer(){
   try{
     const payload={cfg:DV_CFG,formules:DV_FORMULES,savedAt:Date.now()};
     const json=JSON.stringify(payload);
     const b64=encodeURIComponent(btoa(unescape(encodeURIComponent(json))));
     jsonpUrl(DV_SAVED_API,"action=save_tarifs&data="+b64)
-      .catch(function(e){console.error('sync tarifs (envoi)',e);});
-  }catch(e){console.error('sync tarifs (prepare)',e);}
+      .then(function(){ dvHideSyncIssue(); })
+      .catch(function(e){
+        console.error('sync tarifs (envoi)',e);
+        dvShowSyncIssue("⚠️ Les tarifs n'ont pas pu être enregistrés sur le serveur. Vos modifications ne sont pas sauvegardées.", dvPushTarifsToServer);
+      });
+  }catch(e){
+    console.error('sync tarifs (prepare)',e);
+    dvShowSyncIssue("⚠️ Les tarifs n'ont pas pu être enregistrés sur le serveur. Vos modifications ne sont pas sauvegardées.", dvPushTarifsToServer);
+  }
 }
 function dvPullTarifsFromServer(){
   if(dvTarifsSyncPending)return;
@@ -1376,17 +1425,16 @@ function dvPullTarifsFromServer(){
         const payload=typeof res.data==='string'?JSON.parse(res.data):res.data;
         if(payload.formules&&Array.isArray(payload.formules)&&payload.formules.length){
           DV_FORMULES=payload.formules;
-          try{localStorage.setItem(DV_FORMULES_STORAGE,JSON.stringify(DV_FORMULES));}catch(e){}
         }
         if(payload.cfg){
           const base=dvDefaultConfig();
           DV_VOYAGES.forEach(v=>dvFormulesDeVoyage(v.code).forEach(f=>{if(payload.cfg[v.code]&&payload.cfg[v.code][f])base[v.code][f]=Object.assign({},base[v.code][f],payload.cfg[v.code][f]);}));
           DV_CFG=base;
-          dvSaveConfig(DV_CFG,true);
         }
         if(typeof dvPopulateFormuleSelect==='function')dvPopulateFormuleSelect();
         if(typeof dvAppliquerTarifs==='function')dvAppliquerTarifs();
         if(typeof dvRender==='function')dvRender();
+        dvHideSyncIssue();
       }else if(res&&res.ok&&!res.data){
         /* Serveur vide (premier lancement après mise à jour) : on pousse
            la config locale actuelle pour amorcer le serveur, sans attendre
@@ -1394,7 +1442,10 @@ function dvPullTarifsFromServer(){
         dvPushTarifsToServer();
       }
     })
-    .catch(function(e){console.error('sync tarifs (réception)',e);})
+    .catch(function(e){
+      console.error('sync tarifs (réception)',e);
+      dvShowSyncIssue("⚠️ Impossible de récupérer les tarifs depuis le serveur. Les tarifs affichés peuvent être incomplets ou absents.", dvPullTarifsFromServer);
+    })
     .finally(function(){dvTarifsSyncPending=false;});
 }
 
