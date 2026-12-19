@@ -1258,6 +1258,21 @@ const DV_PLANNING_RAM27=[
 /* Règles Ramadan : bébé sans lit 540 €, bébé avec lit sur demande, pas de chambre individuelle. */
 function dvEstRamadan(code){return String(code||'').startsWith('RAM27');}
 function dvBebeDefaut(code){return dvEstRamadan(code)?{sansLit:'540',avecLit:''}:{sansLit:'300',avecLit:'300'};}
+/* Copie de secours des tarifs Ramadan 2027 (relevés sur le serveur et vérifiés avec le planning
+   le 19/12/2026). Affichée seulement si le serveur ne répond pas ou renvoie des prix vides. */
+const DV_SECOURS_DATE='19/12/2026';
+function dvTarifSecours(f){
+  const L={
+    'Omra ramadan confort 5 au 15 février 2027':[1940,1500,1700,700,200,'Sheraton Makkah Jabal Al Kaaba','Maien Taiba',7,3],
+    'Omra Ramadan 5 au 15 février 2027':[1449,1200,1300,600,200,'Voco Makkah by IHG','Maien Taiba',7,3],
+    'Omra ramadan 9 au 21 février 2027':[1790,1300,1500,700,400,'Voco Makkah by IHG','Valy Al madinah',7,5],
+    'Omra ramadan 25 février au 10 mars 2027':[2040,1500,1700,800,300,'Voco Makkah by IHG','Valy Al madinah',11,2]
+  }[f];
+  if(!L)return null;
+  return {prixAdulte:L[0],prixEnfantSansLit:L[1],reducEnfantSansLit:L[0]-L[1],prixEnfantAvecLit:L[2],prixBebeSansLit:540,prixBebeAvecLit:'',valeurVol:'',
+    hotelMekkah:L[5],hotelMedine:L[6],nuitsMekkah:L[7],nuitsMedine:L[8],
+    supplements:[{label:'Chambre Double',prix:L[3]},{label:'Chambre Triple',prix:L[4]},{label:'Guide privé',prix:100},{label:'Ihram',prix:30},{label:'Bagage supplémentaire',prix:80},{label:'TGV Haramain',prix:90}]};
+}
 /* L'enfant sans lit se saisit maintenant en PRIX (comme dans le planning), plus en réduction.
    Les anciennes réductions sont converties à la lecture ; la réduction reste calculée à
    l'enregistrement pour les appareils qui ont encore l'ancienne version. */
@@ -1372,7 +1387,9 @@ function dvLoadConfig(){
   /* Plus de lecture locale : DV_CFG démarre sur les valeurs par défaut et
      est remplacé par dvPullTarifsFromServer() dès que le serveur répond.
      Le serveur (Apps Script) est désormais la seule source de vérité. */
-  return dvDefaultConfig();
+  const cfg=dvDefaultConfig();
+  DV_VOYAGES.forEach(v=>{if(dvEstRamadan(v.code))dvFormulesDeVoyage(v.code).forEach(f=>{cfg[v.code][f]=dvTarifSecours(f)||cfg[v.code][f];});});
+  return cfg;
 }
 function dvSaveConfig(cfg,skipPush){ if(!skipPush) dvPushTarifsToServer(); }
 let DV_CFG=dvLoadConfig();
@@ -1386,6 +1403,10 @@ let dvTarifsSyncPending=false;
 /* Dernière version confirmée par le serveur. null = tarifs pas encore reçus :
    dans ce cas on n'enregistre jamais, pour ne pas écraser les vrais prix par des cases vides. */
 let dvTarifsServeur=null;
+let dvTarifsVides=0;
+function dvAlerteTarifsVides(){
+  dvShowSyncIssue("⚠️ Des tarifs étaient vides sur le serveur : la copie du "+DV_SECOURS_DATE+" est affichée. Vérifiez dans ⚙ Tarifs, puis cliquez sur Enregistrer pour la remettre.");
+}
 function dvMemoriserTarifs(){dvTarifsServeur=JSON.stringify({cfg:DV_CFG,formules:DV_FORMULES});}
 function dvAnnulerTarifs(){
   if(dvTarifsServeur){const m=JSON.parse(dvTarifsServeur);DV_CFG=m.cfg;DV_FORMULES=m.formules;dvEnsureCfg();}
@@ -1462,26 +1483,26 @@ function dvPullTarifsFromServer(){
           DV_FORMULES=payload.formules;
         }
         if(payload.cfg){
-          const base=dvDefaultConfig();
-          DV_VOYAGES.forEach(v=>dvFormulesDeVoyage(v.code).forEach(f=>{if(payload.cfg[v.code]&&payload.cfg[v.code][f])base[v.code][f]=dvReductionVersPrix(Object.assign({},base[v.code][f],payload.cfg[v.code][f]));}));
+          const base=dvLoadConfig();
+          let vides=0;
+          DV_VOYAGES.forEach(v=>dvFormulesDeVoyage(v.code).forEach(f=>{const recu=payload.cfg[v.code]&&payload.cfg[v.code][f];if(dvEstRamadan(v.code)&&!(recu&&Number(recu.prixAdulte)>0)){vides++;return;}if(recu)base[v.code][f]=dvReductionVersPrix(Object.assign({},base[v.code][f],payload.cfg[v.code][f]));}));
           DV_CFG=base;
+          dvTarifsVides=vides;
         }
         dvMemoriserTarifs();
         if(typeof dvPopulateFormuleSelect==='function')dvPopulateFormuleSelect();
         if(typeof dvAppliquerTarifs==='function')dvAppliquerTarifs();
         if(typeof dvRender==='function')dvRender();
-        dvHideSyncIssue();
+        if(dvTarifsVides)dvAlerteTarifsVides();else dvHideSyncIssue();
       }else if(res&&res.ok&&!res.data){
-        /* Serveur vide (premier lancement après mise à jour) : on pousse
-           la config locale actuelle pour amorcer le serveur, sans attendre
-           un clic sur "Enregistrer". */
+        /* Serveur vide : on affiche la copie de secours, sans rien enregistrer d'office. */
         dvMemoriserTarifs();
-        dvPushTarifsToServer();
+        dvAlerteTarifsVides();
       }
     })
     .catch(function(e){
       console.error('sync tarifs (réception)',e);
-      dvShowSyncIssue("⚠️ Impossible de récupérer les tarifs depuis le serveur. Les tarifs affichés peuvent être incomplets ou absents.", dvPullTarifsFromServer);
+      dvShowSyncIssue("⚠️ Serveur des tarifs injoignable : les prix affichés sont la copie du "+DV_SECOURS_DATE+". Les modifications de tarifs sont bloquées.", dvPullTarifsFromServer);
     })
     .finally(function(){dvTarifsSyncPending=false;});
 }
