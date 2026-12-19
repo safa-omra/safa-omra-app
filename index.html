@@ -1371,6 +1371,14 @@ let DV_CFG=dvLoadConfig();
    maintenant avec le même backend Apps Script que les devis enregistrés
    (DV_SAVED_API), pour qu'ils soient partagés entre appareils/navigateurs. */
 let dvTarifsSyncPending=false;
+/* Dernière version confirmée par le serveur. null = tarifs pas encore reçus :
+   dans ce cas on n'enregistre jamais, pour ne pas écraser les vrais prix par des cases vides. */
+let dvTarifsServeur=null;
+function dvMemoriserTarifs(){dvTarifsServeur=JSON.stringify({cfg:DV_CFG,formules:DV_FORMULES});}
+function dvAnnulerTarifs(){
+  if(dvTarifsServeur){const m=JSON.parse(dvTarifsServeur);DV_CFG=m.cfg;DV_FORMULES=m.formules;dvEnsureCfg();}
+  document.getElementById('dv-modal-tarifs').classList.remove('open');
+}
 
 /* Bannière visible en cas d'échec de synchronisation serveur (remplace
    les anciens console.error silencieux : sans ça, un échec réseau en
@@ -1407,12 +1415,20 @@ function dvHideSyncIssue(){
 }
 
 function dvPushTarifsToServer(){
+  if(!dvTarifsServeur){
+    dvShowSyncIssue("⚠️ Rien n'a été enregistré : les tarifs du serveur n'ont pas été reçus. Cliquez sur Réessayer, puis refaites votre modification.", dvPullTarifsFromServer);
+    return;
+  }
   try{
     const payload={cfg:DV_CFG,formules:DV_FORMULES,savedAt:Date.now()};
     const json=JSON.stringify(payload);
     const b64=encodeURIComponent(btoa(unescape(encodeURIComponent(json))));
     jsonpUrl(DV_SAVED_API,"action=save_tarifs&data="+b64)
-      .then(function(){ dvHideSyncIssue(); })
+      .then(function(res){
+        if(res&&res.ok===false)throw new Error(res.error||'refus du serveur');
+        dvTarifsServeur=JSON.stringify({cfg:payload.cfg,formules:payload.formules});
+        dvHideSyncIssue();
+      })
       .catch(function(e){
         console.error('sync tarifs (envoi)',e);
         dvShowSyncIssue("⚠️ Les tarifs n'ont pas pu être enregistrés sur le serveur. Vos modifications ne sont pas sauvegardées.", dvPushTarifsToServer);
@@ -1437,6 +1453,7 @@ function dvPullTarifsFromServer(){
           DV_VOYAGES.forEach(v=>dvFormulesDeVoyage(v.code).forEach(f=>{if(payload.cfg[v.code]&&payload.cfg[v.code][f])base[v.code][f]=Object.assign({},base[v.code][f],payload.cfg[v.code][f]);}));
           DV_CFG=base;
         }
+        dvMemoriserTarifs();
         if(typeof dvPopulateFormuleSelect==='function')dvPopulateFormuleSelect();
         if(typeof dvAppliquerTarifs==='function')dvAppliquerTarifs();
         if(typeof dvRender==='function')dvRender();
@@ -1445,6 +1462,7 @@ function dvPullTarifsFromServer(){
         /* Serveur vide (premier lancement après mise à jour) : on pousse
            la config locale actuelle pour amorcer le serveur, sans attendre
            un clic sur "Enregistrer". */
+        dvMemoriserTarifs();
         dvPushTarifsToServer();
       }
     })
@@ -2220,9 +2238,9 @@ document.getElementById('dv-btn-add-formule').addEventListener('click',()=>{
 document.getElementById('dv-new-formule-name').addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();document.getElementById('dv-btn-add-formule').click();}
 });  
-document.getElementById('dv-btn-close-tarifs').addEventListener('click',()=>{DV_CFG=dvLoadConfig();document.getElementById('dv-modal-tarifs').classList.remove('open');});
+document.getElementById('dv-btn-close-tarifs').addEventListener('click',dvAnnulerTarifs);
 document.getElementById('dv-btn-save-tarifs').addEventListener('click',()=>{dvSaveConfig(DV_CFG);document.getElementById('dv-modal-tarifs').classList.remove('open');dvAppliquerTarifs();dvRender();});
-document.getElementById('dv-modal-tarifs').addEventListener('click',e=>{if(e.target.id==='dv-modal-tarifs'){DV_CFG=dvLoadConfig();document.getElementById('dv-modal-tarifs').classList.remove('open');}});
+document.getElementById('dv-modal-tarifs').addEventListener('click',e=>{if(e.target.id==='dv-modal-tarifs')dvAnnulerTarifs();});
 
 /* ════ CONFIRMATION DEVIS → FORMULAIRE APPS SCRIPT ════ */
 const DV_CONF_URL = 'https://script.google.com/macros/s/AKfycby3cW2zwAzHwxZmtO1EprEr3QhLmXVqn5HkqgEVaWGXF1eaXMKWiLLFQYOELKVjWwtQNA/exec';
